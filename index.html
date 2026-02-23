@@ -1,0 +1,798 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NULL UNIVERSE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            background: linear-gradient(135deg, #000000 0%, #1a0033 50%, #000033 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            position: relative;
+        }
+
+        /* 背景パーティクル（星） */
+        .background-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .star {
+            position: absolute;
+            background: #ffffff;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* メインコンテナ */
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        /* タイトル */
+        .title {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 30px;
+            letter-spacing: 4px;
+            animation: glowText 2s ease-in-out infinite;
+            text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+        }
+
+        @keyframes glowText {
+            0%, 100% { 
+                text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+                opacity: 1;
+            }
+            50% { 
+                text-shadow: 0 0 30px #00ffff, 0 0 60px #ff00ff, 0 0 80px #7fff00;
+                opacity: 0.9;
+            }
+        }
+
+        /* クレジット表示 */
+        .credit-display {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            letter-spacing: 2px;
+        }
+
+        /* リールコンテナ */
+        .reels-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin: 40px 0;
+            perspective: 1000px;
+        }
+
+        .reel {
+            width: 100px;
+            height: 200px;
+            border: 3px solid #00ffff;
+            background: rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px #00ffff, inset 0 0 20px rgba(0, 255, 255, 0.3);
+            position: relative;
+        }
+
+        .reel-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            padding: 10px 0;
+        }
+
+        .reel-symbol {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .reel-symbol:last-child {
+            border-bottom: none;
+        }
+
+        /* リールアニメーション */
+        @keyframes spinReel {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-500px); }
+        }
+
+        .reel.spinning {
+            animation: spinReel 0.5s linear infinite;
+        }
+
+        /* リーチ演出の液体エフェクト */
+        .reach-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+            display: none;
+            opacity: 0;
+        }
+
+        .reach-overlay.active {
+            display: block;
+            animation: liquidSpread 1.5s ease-out forwards;
+        }
+
+        @keyframes liquidSpread {
+            0% {
+                opacity: 0;
+                background: radial-gradient(circle at center, rgba(0, 255, 255, 0.3), transparent);
+            }
+            50% {
+                opacity: 1;
+                background: radial-gradient(circle at center, rgba(0, 255, 255, 0.6), transparent);
+            }
+            100% {
+                opacity: 0.3;
+                background: radial-gradient(circle at center, rgba(0, 255, 255, 0.3), transparent);
+            }
+        }
+
+        /* サイケデリック背景（リーチ中） */
+        .reach-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 11;
+            pointer-events: none;
+            display: none;
+            background: linear-gradient(45deg, #0000ff, #7700ff, #ff00ff, #00ffff);
+            background-size: 400% 400%;
+            animation: psychedelicShift 4s ease infinite;
+        }
+
+        @keyframes psychedelicShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .reach-background.active {
+            display: block;
+        }
+
+        /* リーチテキスト */
+        .reach-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5em;
+            letter-spacing: 8px;
+            z-index: 22;
+            pointer-events: none;
+            display: none;
+            animation: glowPulse 1s ease-in-out infinite;
+            text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+        }
+
+        .reach-text.active {
+            display: block;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { 
+                opacity: 0.7;
+                text-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+            }
+            50% { 
+                opacity: 1;
+                text-shadow: 0 0 40px #00ffff, 0 0 80px #ff00ff, 0 0 120px #7fff00;
+            }
+        }
+
+        /* 大当たり演出 */
+        .jackpot-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 30;
+            pointer-events: none;
+            display: none;
+            background: rgba(255, 255, 255, 0.9);
+            animation: whiteoutFadeIn 1s ease-out;
+        }
+
+        @keyframes whiteoutFadeIn {
+            0% { 
+                background: rgba(255, 255, 255, 1);
+                opacity: 1;
+            }
+            100% { 
+                background: rgba(255, 255, 255, 0);
+                opacity: 0;
+            }
+        }
+
+        .jackpot-overlay.active {
+            display: block;
+        }
+
+        /* 大当たり画像エリア */
+        .jackpot-image-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 31;
+            pointer-events: none;
+            display: none;
+        }
+
+        .jackpot-image-container.active {
+            display: block;
+        }
+
+        .jackpot-circle {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff00ff, #00ffff);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5em;
+            box-shadow: 0 0 50px #ff00ff, 0 0 100px #00ffff;
+            animation: jackpotPulse 0.5s ease-in-out infinite;
+        }
+
+        @keyframes jackpotPulse {
+            0%, 100% { 
+                box-shadow: 0 0 50px #ff00ff, 0 0 100px #00ffff;
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 100px #ff00ff, 0 0 150px #00ffff, 0 0 200px #7fff00;
+                transform: scale(1.1);
+            }
+        }
+
+        /* 大当たりテキスト */
+        .jackpot-text {
+            position: fixed;
+            top: 30%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 4em;
+            font-weight: bold;
+            letter-spacing: 8px;
+            z-index: 31;
+            pointer-events: none;
+            display: none;
+            animation: rainbowGlow 0.8s ease-in-out infinite;
+        }
+
+        .jackpot-text.active {
+            display: block;
+        }
+
+        @keyframes rainbowGlow {
+            0% { 
+                text-shadow: 0 0 10px #ff0000, 0 0 20px #ff7f00;
+                opacity: 0.8;
+            }
+            25% { 
+                text-shadow: 0 0 10px #00ff00, 0 0 20px #00ffff;
+                opacity: 1;
+            }
+            50% { 
+                text-shadow: 0 0 10px #0000ff, 0 0 20px #8b00ff;
+                opacity: 0.8;
+            }
+            75% { 
+                text-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+                opacity: 1;
+            }
+            100% { 
+                text-shadow: 0 0 10px #ff0000, 0 0 20px #ff7f00;
+                opacity: 0.8;
+            }
+        }
+
+        /* コンフェッティ */
+        .confetti {
+            position: fixed;
+            z-index: 32;
+            pointer-events: none;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotateZ(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 小当たり演出 */
+        .small-win-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 25;
+            pointer-events: none;
+            display: none;
+            background: rgba(255, 255, 255, 0.5);
+            animation: flash 0.4s ease-out;
+        }
+
+        @keyframes flash {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .small-win-flash.active {
+            display: block;
+        }
+
+        /* 当たりテキスト */
+        .win-text {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3em;
+            font-weight: bold;
+            z-index: 26;
+            pointer-events: none;
+            display: none;
+            color: #7fff00;
+            text-shadow: 0 0 20px #7fff00;
+            animation: winTextPop 0.8s ease-out;
+        }
+
+        .win-text.active {
+            display: block;
+        }
+
+        @keyframes winTextPop {
+            0% { 
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            100% { 
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* コイン効果 */
+        .coin-effect {
+            position: fixed;
+            bottom: 100px;
+            font-size: 2em;
+            z-index: 26;
+            pointer-events: none;
+            animation: coinRise 1.5s ease-out forwards;
+        }
+
+        @keyframes coinRise {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-200px);
+            }
+        }
+
+        /* SPINボタン */
+        .button-container {
+            margin-top: 30px;
+        }
+
+        .spin-button {
+            padding: 20px 60px;
+            font-size: 1.5em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #00ffff, #ff00ff);
+            border: 3px solid #7fff00;
+            color: #000000;
+            border-radius: 15px;
+            cursor: pointer;
+            letter-spacing: 3px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .spin-button:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #00ffff, 0 0 60px #ff00ff, 0 0 80px #7fff00;
+        }
+
+        .spin-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .spin-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* レスポンシブ */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 2em;
+            }
+
+            .reel {
+                width: 80px;
+                height: 150px;
+            }
+
+            .reel-symbol {
+                font-size: 2em;
+            }
+
+            .spin-button {
+                padding: 15px 40px;
+                font-size: 1.2em;
+            }
+
+            .reels-container {
+                gap: 10px;
+            }
+
+            .jackpot-circle {
+                width: 200px;
+                height: 200px;
+                font-size: 3em;
+            }
+
+            .jackpot-text {
+                font-size: 2.5em;
+            }
+
+            .reach-text {
+                font-size: 1.5em;
+                letter-spacing: 3px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 背景パーティクル -->
+    <div class="background-particles" id="particles"></div>
+
+    <!-- リーチ演出用背景 -->
+    <div class="reach-background" id="reachBackground"></div>
+    
+    <!-- リーチ演出用液体エフェクト -->
+    <div class="reach-overlay" id="reachOverlay"></div>
+
+    <!-- リーチテキスト -->
+    <div class="reach-text" id="reachText">L I Q U I D  U N I V E R S E</div>
+
+    <!-- 大当たり演出 -->
+    <div class="jackpot-overlay" id="jackpotOverlay"></div>
+    <div class="jackpot-text" id="jackpotText">N U L L</div>
+    <div class="jackpot-image-container" id="jackpotImageContainer">
+        <div class="jackpot-circle">👨‍💻</div>
+    </div>
+
+    <!-- 小当たり演出 -->
+    <div class="small-win-flash" id="smallWinFlash"></div>
+    <div class="win-text" id="winText">当たり！</div>
+
+    <!-- メインコンテナ -->
+    <div class="container">
+        <h1 class="title">NULL UNIVERSE</h1>
+        <div class="credit-display">CREDIT: <span id="creditAmount">50</span></div>
+        
+        <div class="reels-container">
+            <div class="reel" id="reel0">
+                <div class="reel-content" id="reelContent0"></div>
+            </div>
+            <div class="reel" id="reel1">
+                <div class="reel-content" id="reelContent1"></div>
+            </div>
+            <div class="reel" id="reel2">
+                <div class="reel-content" id="reelContent2"></div>
+            </div>
+        </div>
+
+        <div class="button-container">
+            <button class="spin-button" id="spinButton">SPIN</button>
+        </div>
+    </div>
+
+    <script>
+        // ゲーム状態管理
+        const gameState = {
+            credit: 50,
+            isSpinning: false,
+            reelsSpinning: [false, false, false],
+            reelValues: [0, 0, 0],
+            symbols: ['🐱', '🍄', '⭐', '🌀', 'NULL'],
+            canStopReel: false,
+            stoppedReels: [false, false, false],
+            reachActive: false
+        };
+
+        // DOM要素
+        const elements = {
+            spinButton: document.getElementById('spinButton'),
+            creditAmount: document.getElementById('creditAmount'),
+            reels: [
+                document.getElementById('reel0'),
+                document.getElementById('reel1'),
+                document.getElementById('reel2')
+            ],
+            reelContents: [
+                document.getElementById('reelContent0'),
+                document.getElementById('reelContent1'),
+                document.getElementById('reelContent2')
+            ],
+            reachOverlay: document.getElementById('reachOverlay'),
+            reachBackground: document.getElementById('reachBackground'),
+            reachText: document.getElementById('reachText'),
+            jackpotOverlay: document.getElementById('jackpotOverlay'),
+            jackpotText: document.getElementById('jackpotText'),
+            jackpotImageContainer: document.getElementById('jackpotImageContainer'),
+            smallWinFlash: document.getElementById('smallWinFlash'),
+            winText: document.getElementById('winText'),
+            particles: document.getElementById('particles')
+        };
+
+        // 背景パーティクル（星）の生成
+        function generateStars() {
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 3 + 's';
+                elements.particles.appendChild(star);
+            }
+        }
+
+        // リールの初期化
+        function initializeReels() {
+            for (let i = 0; i < 3; i++) {
+                elements.reelContents[i].innerHTML = '';
+                for (let j = 0; j < 5; j++) {
+                    const symbolDiv = document.createElement('div');
+                    symbolDiv.className = 'reel-symbol';
+                    symbolDiv.textContent = gameState.symbols[j];
+                    elements.reelContents[i].appendChild(symbolDiv);
+                }
+            }
+        }
+
+        // リール回転
+        function spinReels() {
+            if (gameState.isSpinning || gameState.credit <= 0) return;
+
+            gameState.credit--;
+            elements.creditAmount.textContent = gameState.credit;
+            gameState.isSpinning = true;
+            gameState.reelsSpinning = [true, true, true];
+            gameState.stoppedReels = [false, false, false];
+            gameState.reachActive = false;
+            elements.spinButton.disabled = true;
+
+            // リーチ背景をリセット
+            elements.reachBackground.classList.remove('active');
+            elements.reachOverlay.classList.remove('active');
+            elements.reachText.classList.remove('active');
+
+            // リール回転アニメーション開始
+            for (let i = 0; i < 3; i++) {
+                elements.reels[i].classList.add('spinning');
+                gameState.reelValues[i] = Math.floor(Math.random() * 5);
+            }
+
+            // 自動停止（左→中→右）
+            setTimeout(() => stopReel(0), 800);
+            setTimeout(() => stopReel(1), 1600);
+            setTimeout(() => stopReel(2), 2200);
+        }
+
+        // リール停止
+        function stopReel(reelIndex) {
+            if (!gameState.reelsSpinning[reelIndex]) return;
+
+            elements.reels[reelIndex].classList.remove('spinning');
+            gameState.reelsSpinning[reelIndex] = false;
+            gameState.stoppedReels[reelIndex] = true;
+
+            // リールの表示位置を調整
+            const offset = gameState.reelValues[reelIndex] * (-40);
+            elements.reelContents[reelIndex].style.transform = `translateY(${offset}px)`;
+
+            // リーチチェック（左と中が停止して、右がまだ回転中）
+            if (reelIndex === 1 && gameState.stoppedReels[0] && !gameState.reelsSpinning[2]) {
+                if (gameState.reelValues[0] === 4 && gameState.reelValues[1] === 4) {
+                    // NULLが2つ揃った時点でリーチ演出開始
+                    triggerReachEffect();
+                }
+            }
+
+            // すべてのリールが停止
+            if (reelIndex === 2) {
+                setTimeout(() => {
+                    gameState.isSpinning = false;
+                    checkWinCondition();
+                    elements.spinButton.disabled = false;
+                }, 500);
+            }
+        }
+
+        // リーチ演出
+        function triggerReachEffect() {
+            if (gameState.reachActive) return;
+            gameState.reachActive = true;
+
+            elements.reachBackground.classList.add('active');
+            elements.reachOverlay.classList.add('active');
+            elements.reachText.classList.add('active');
+
+            // 右リールの停止を遅延（ドキドキ感演出）
+            const delayTime = Math.random() * 1500 + 500;
+            console.log('リーチ演出！右リールの停止を' + delayTime + 'ms遅延');
+
+            // 元の停止時刻から遅延を追加
+            setTimeout(() => {
+                if (gameState.reelsSpinning[2]) {
+                    elements.reels[2].classList.remove('spinning');
+                    gameState.reelsSpinning[2] = false;
+                    const offset = gameState.reelValues[2] * (-40);
+                    elements.reelContents[2].style.transform = `translateY(${offset}px)`;
+
+                    gameState.isSpinning = false;
+                    checkWinCondition();
+                    elements.spinButton.disabled = false;
+                }
+            }, delayTime);
+        }
+
+        // 当たり判定
+        function checkWinCondition() {
+            const v0 = gameState.reelValues[0];
+            const v1 = gameState.reelValues[1];
+            const v2 = gameState.reelValues[2];
+
+            // リーチ背景をリセット
+            elements.reachBackground.classList.remove('active');
+            elements.reachOverlay.classList.remove('active');
+            elements.reachText.classList.remove('active');
+
+            // 大当たり（NULL揃い）
+            if (v0 === 4 && v1 === 4 && v2 === 4) {
+                triggerJackpot();
+                gameState.credit += 50;
+                elements.creditAmount.textContent = gameState.credit;
+            }
+            // 小当たり（NULL以外で同じ絵柄）
+            else if (v0 === v1 && v1 === v2 && v0 !== 4) {
+                triggerSmallWin();
+                gameState.credit += 10;
+                elements.creditAmount.textContent = gameState.credit;
+            }
+        }
+
+        // 大当たり演出
+        function triggerJackpot() {
+            elements.jackpotOverlay.classList.add('active');
+            elements.jackpotText.classList.add('active');
+            elements.jackpotImageContainer.classList.add('active');
+
+            // コンフェッティ生成
+            generateConfetti(100);
+
+            // 演出終了
+            setTimeout(() => {
+                elements.jackpotOverlay.classList.remove('active');
+                elements.jackpotText.classList.remove('active');
+                elements.jackpotImageContainer.classList.remove('active');
+            }, 3000);
+        }
+
+        // 小当たり演出
+        function triggerSmallWin() {
+            elements.smallWinFlash.classList.add('active');
+            elements.winText.classList.add('active');
+
+            // コイン効果を複数生成
+            for (let i = 0; i < 5; i++) {
+                const coin = document.createElement('div');
+                coin.className = 'coin-effect';
+                coin.textContent = '💰';
+                coin.style.left = (Math.random() * 40 + 30) + '%';
+                coin.style.bottom = '100px';
+                document.body.appendChild(coin);
+
+                setTimeout(() => coin.remove(), 1500);
+            }
+
+            setTimeout(() => {
+                elements.smallWinFlash.classList.remove('active');
+                elements.winText.classList.remove('active');
+            }, 800);
+        }
+
+        // コンフェッティ生成
+        function generateConfetti(count) {
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = ['🎉', '✨', '⭐', '💫', '🌟'][Math.floor(Math.random() * 5)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.top = '-10px';
+                confetti.style.fontSize = (Math.random() * 30 + 20) + 'px';
+                confetti.style.opacity = Math.random() * 0.5 + 0.5;
+                
+                const duration = Math.random() * 2 + 2;
+                confetti.style.animation = `fall ${duration}s linear forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), duration * 1000);
+            }
+        }
+
+        // ボタンイベント
+        elements.spinButton.addEventListener('click', spinReels);
+
+        // 初期化
+        generateStars();
+        initializeReels();
+    </script>
+</body>
+</html>
